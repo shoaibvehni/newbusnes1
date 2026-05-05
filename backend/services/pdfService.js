@@ -129,8 +129,8 @@ const generateInvoicePdf = async (invoice) => {
     await browser.close();
     return pdfBuffer;
   } catch (err) {
-    console.error('Puppeteer not available, returning HTML as fallback:', err.message);
-    return Buffer.from(html);
+    console.error('Puppeteer not available, PDF generation failed:', err.message);
+    throw new Error('PDF generation is not available');
   }
 };
 

@@ -22,7 +22,7 @@ exports.getRates = async (req, res) => {
         `SELECT target_currency, rate, fetched_at FROM currency_rates
          WHERE base_currency = $1
          ORDER BY fetched_at DESC
-         LIMIT ${SUPPORTED_CURRENCIES.length}`,
+         LIMIT ${SUPPORTED_CURRENCIES.length - 1}`,
         [base.toUpperCase()]
       );
 

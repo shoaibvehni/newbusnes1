@@ -106,6 +106,8 @@ exports.uploadFile = async (req, res) => {
       }
 
       try {
+        await dbClient.query('SAVEPOINT sp_row');
+
         if (type === 'bookings') {
           let clientResult = await dbClient.query(
             'SELECT id FROM clients WHERE user_id = $1 AND name ILIKE $2 LIMIT 1',
@@ -140,8 +142,11 @@ exports.uploadFile = async (req, res) => {
              parseFloat(rowObj.amount), rowObj.currency || 'USD', rowObj.expense_date, rowObj.notes || null]
           );
         }
+
+        await dbClient.query('RELEASE SAVEPOINT sp_row');
         successCount++;
       } catch (rowErr) {
+        await dbClient.query('ROLLBACK TO SAVEPOINT sp_row');
         allErrors.push({ row: i + 1, message: rowErr.message });
       }
     }

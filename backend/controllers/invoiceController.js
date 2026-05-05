@@ -130,14 +130,39 @@ exports.update = async (req, res) => {
   try {
     const { status, dueDate, notes, taxRate } = req.body;
 
+    if (taxRate != null) {
+      const existing = await query(
+        'SELECT subtotal FROM invoices WHERE id = $1 AND user_id = $2',
+        [req.params.id, req.user.id]
+      );
+      if (existing.rows.length === 0) {
+        return res.status(404).json({ error: 'Invoice not found' });
+      }
+      const subtotal = parseFloat(existing.rows[0].subtotal);
+      const newTaxAmount = subtotal * taxRate / 100;
+      const newTotal = subtotal + newTaxAmount;
+
+      const result = await query(
+        `UPDATE invoices SET
+         status = COALESCE($1, status),
+         due_date = COALESCE($2, due_date),
+         notes = COALESCE($3, notes),
+         tax_rate = $4,
+         tax_amount = $5,
+         total = $6
+         WHERE id = $7 AND user_id = $8 RETURNING *`,
+        [status, dueDate, notes, taxRate, newTaxAmount, newTotal, req.params.id, req.user.id]
+      );
+      return res.json(result.rows[0]);
+    }
+
     const result = await query(
       `UPDATE invoices SET
        status = COALESCE($1, status),
        due_date = COALESCE($2, due_date),
-       notes = COALESCE($3, notes),
-       tax_rate = COALESCE($4, tax_rate)
-       WHERE id = $5 AND user_id = $6 RETURNING *`,
-      [status, dueDate, notes, taxRate, req.params.id, req.user.id]
+       notes = COALESCE($3, notes)
+       WHERE id = $4 AND user_id = $5 RETURNING *`,
+      [status, dueDate, notes, req.params.id, req.user.id]
     );
 
     if (result.rows.length === 0) {
