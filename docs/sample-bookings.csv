@@ -1,0 +1,9 @@
+client_name,booking_date,booking_amount,currency,booking_reference,destination,property_name,check_in_date,check_out_date,status
+John Smith,2024-07-01,4500,USD,BK-2024-010,Maldives,Ocean View Villa,2024-07-10,2024-07-17,confirmed
+Sarah Johnson,2024-07-05,3200,GBP,BK-2024-011,London,Chelsea Apartment,2024-08-01,2024-08-14,confirmed
+Ahmed Hassan,2024-07-10,250000,PKR,BK-2024-012,Pakistan,Hunza Valley Resort,2024-07-15,2024-07-22,pending
+Maria Garcia,2024-07-15,2800,EUR,BK-2024-013,Barcelona,Gothic Quarter Flat,2024-08-05,2024-08-12,confirmed
+David Wilson,2024-07-20,3500,USD,BK-2024-014,Miami,South Beach Condo,2024-09-01,2024-09-07,pending
+John Smith,2024-08-01,8500,USD,BK-2024-015,Dubai,Marina Penthouse,2024-09-15,2024-09-22,confirmed
+New Client,2024-08-05,1500,USD,BK-2024-016,Bali,Rice Terrace Villa,2024-10-01,2024-10-07,pending
+Sarah Johnson,2024-08-10,4200,GBP,BK-2024-017,Paris,Champs Elysees Suite,2024-09-20,2024-09-27,confirmed

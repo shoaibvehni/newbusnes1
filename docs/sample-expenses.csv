@@ -1,0 +1,11 @@
+category,description,amount,currency,expense_date,notes
+hotel,Resort booking advance payment,2000,USD,2024-07-01,For Maldives booking
+transport,Airport transfer arrangement,150,USD,2024-07-02,Client pickup service
+food,Client dinner meeting,85,USD,2024-07-03,Business dinner with John Smith
+office,Office rent - July,1200,USD,2024-07-01,Monthly office rent
+marketing,Google Ads - Travel campaign,500,USD,2024-07-05,Summer travel campaign
+hotel,Apartment cleaning service,200,GBP,2024-07-30,London apartment prep
+transport,Tour bus rental,45000,PKR,2024-07-10,Northern areas tour
+food,Catering for tour group,25000,PKR,2024-07-12,Group meals
+miscellaneous,Software subscription,49.99,USD,2024-07-01,Project management tool
+insurance,Travel insurance premium,350,USD,2024-07-15,Q3 coverage
