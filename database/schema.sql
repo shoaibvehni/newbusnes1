@@ -147,6 +147,7 @@ CREATE TABLE invoices (
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     client_id UUID NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
     invoice_number VARCHAR(50) NOT NULL,
+    CONSTRAINT uq_user_invoice_number UNIQUE (user_id, invoice_number),
     issue_date DATE NOT NULL,
     due_date DATE,
     currency VARCHAR(3) NOT NULL DEFAULT 'USD',

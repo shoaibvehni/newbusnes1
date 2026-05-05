@@ -170,6 +170,9 @@ exports.uploadFile = async (req, res) => {
     });
   } catch (err) {
     await dbClient.query('ROLLBACK');
+    if (req.file && req.file.path) {
+      try { fs.unlinkSync(req.file.path); } catch (_) {}
+    }
     console.error('Upload error:', err);
     res.status(500).json({ error: 'Internal server error' });
   } finally {

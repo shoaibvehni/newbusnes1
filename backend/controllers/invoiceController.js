@@ -81,11 +81,12 @@ exports.create = async (req, res) => {
 
     const { clientId, issueDate, dueDate, currency, taxRate, notes, items } = req.body;
 
-    const countResult = await client.query(
-      'SELECT COUNT(*) FROM invoices WHERE user_id = $1',
+    const seqResult = await client.query(
+      `SELECT COALESCE(MAX(CAST(SUBSTRING(invoice_number FROM '[0-9]+$') AS INTEGER)), 0) + 1 AS next_num
+       FROM invoices WHERE user_id = $1`,
       [req.user.id]
     );
-    const invoiceNumber = `INV-${new Date().getFullYear()}-${String(parseInt(countResult.rows[0].count) + 1).padStart(3, '0')}`;
+    const invoiceNumber = `INV-${new Date().getFullYear()}-${String(seqResult.rows[0].next_num).padStart(3, '0')}`;
 
     let subtotal = 0;
     if (items) {
