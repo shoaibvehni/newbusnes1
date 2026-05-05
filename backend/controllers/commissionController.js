@@ -1,4 +1,4 @@
-const { query } = require('../config/database');
+const { query, getClient } = require('../config/database');
 
 exports.getRules = async (req, res) => {
   try {
@@ -25,41 +25,51 @@ exports.getRules = async (req, res) => {
 };
 
 exports.createRule = async (req, res) => {
+  const dbClient = await getClient();
   try {
     const { clientId, name, type, value, description, isDefault } = req.body;
 
+    await dbClient.query('BEGIN');
+
     if (isDefault) {
-      await query(
+      await dbClient.query(
         'UPDATE commission_rules SET is_default = false WHERE user_id = $1 AND is_default = true',
         [req.user.id]
       );
     }
 
-    const result = await query(
+    const result = await dbClient.query(
       `INSERT INTO commission_rules (user_id, client_id, name, type, value, description, is_default)
        VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
       [req.user.id, clientId, name, type, value, description, isDefault || false]
     );
 
+    await dbClient.query('COMMIT');
     res.status(201).json(result.rows[0]);
   } catch (err) {
+    await dbClient.query('ROLLBACK');
     console.error('Create commission rule error:', err);
     res.status(500).json({ error: 'Internal server error' });
+  } finally {
+    dbClient.release();
   }
 };
 
 exports.updateRule = async (req, res) => {
+  const dbClient = await getClient();
   try {
     const { clientId, name, type, value, description, isDefault, isActive } = req.body;
 
+    await dbClient.query('BEGIN');
+
     if (isDefault) {
-      await query(
+      await dbClient.query(
         'UPDATE commission_rules SET is_default = false WHERE user_id = $1 AND is_default = true',
         [req.user.id]
       );
     }
 
-    const result = await query(
+    const result = await dbClient.query(
       `UPDATE commission_rules SET
        client_id = COALESCE($1, client_id),
        name = COALESCE($2, name),
@@ -73,13 +83,18 @@ exports.updateRule = async (req, res) => {
     );
 
     if (result.rows.length === 0) {
+      await dbClient.query('ROLLBACK');
       return res.status(404).json({ error: 'Commission rule not found' });
     }
 
+    await dbClient.query('COMMIT');
     res.json(result.rows[0]);
   } catch (err) {
+    await dbClient.query('ROLLBACK');
     console.error('Update commission rule error:', err);
     res.status(500).json({ error: 'Internal server error' });
+  } finally {
+    dbClient.release();
   }
 };
 
@@ -130,7 +145,7 @@ exports.calculate = async (req, res) => {
 
     const commissionAmount = rule.type === 'percentage'
       ? (bookingAmount * rule.value / 100)
-      : rule.value;
+      : parseFloat(rule.value);
 
     res.json({
       bookingAmount,

@@ -45,6 +45,7 @@ exports.uploadFile = async (req, res) => {
 
     const { type } = req.body;
     if (!type || !['bookings', 'expenses'].includes(type)) {
+      if (req.file) fs.unlinkSync(req.file.path);
       return res.status(400).json({ error: 'Type must be "bookings" or "expenses"' });
     }
 

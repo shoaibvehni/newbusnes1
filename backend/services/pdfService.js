@@ -1,5 +1,15 @@
 const CURRENCY_SYMBOLS = { USD: '$', GBP: '£', EUR: '€', PKR: '₨' };
 
+const escapeHtml = (str) => {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+
 const formatCurrency = (amount, currency) => {
   const symbol = CURRENCY_SYMBOLS[currency] || currency;
   return `${symbol}${parseFloat(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -8,8 +18,8 @@ const formatCurrency = (amount, currency) => {
 const generateInvoiceHtml = (invoice) => {
   const itemRows = (invoice.items || []).map((item) => `
     <tr>
-      <td style="padding:10px;border-bottom:1px solid #e5e7eb;">${item.description}</td>
-      <td style="padding:10px;border-bottom:1px solid #e5e7eb;text-align:center;">${item.quantity}</td>
+      <td style="padding:10px;border-bottom:1px solid #e5e7eb;">${escapeHtml(item.description)}</td>
+      <td style="padding:10px;border-bottom:1px solid #e5e7eb;text-align:center;">${escapeHtml(item.quantity)}</td>
       <td style="padding:10px;border-bottom:1px solid #e5e7eb;text-align:right;">${formatCurrency(item.unit_price, invoice.currency)}</td>
       <td style="padding:10px;border-bottom:1px solid #e5e7eb;text-align:right;">${formatCurrency(item.total, invoice.currency)}</td>
     </tr>
@@ -47,8 +57,8 @@ const generateInvoiceHtml = (invoice) => {
 <body>
   <div class="invoice-header">
     <div class="company-info">
-      <h1>${invoice.company_name || 'Travel Agency'}</h1>
-      <p>${invoice.user_email || ''}</p>
+      <h1>${escapeHtml(invoice.company_name || 'Travel Agency')}</h1>
+      <p>${escapeHtml(invoice.user_email || '')}</p>
     </div>
     <div class="invoice-badge">INVOICE</div>
   </div>
@@ -56,17 +66,17 @@ const generateInvoiceHtml = (invoice) => {
   <div class="info-grid">
     <div class="info-box">
       <h3>Bill To</h3>
-      <p><strong>${invoice.client_name}</strong></p>
-      <p>${invoice.client_email || ''}</p>
-      <p>${invoice.client_address || ''}</p>
-      <p>${[invoice.client_city, invoice.client_country].filter(Boolean).join(', ')}</p>
+      <p><strong>${escapeHtml(invoice.client_name)}</strong></p>
+      <p>${escapeHtml(invoice.client_email || '')}</p>
+      <p>${escapeHtml(invoice.client_address || '')}</p>
+      <p>${escapeHtml([invoice.client_city, invoice.client_country].filter(Boolean).join(', '))}</p>
     </div>
     <div class="info-box" style="text-align:right;">
       <h3>Invoice Details</h3>
-      <p><strong>${invoice.invoice_number}</strong></p>
+      <p><strong>${escapeHtml(invoice.invoice_number)}</strong></p>
       <p>Issue Date: ${new Date(invoice.issue_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
       <p>Due Date: ${invoice.due_date ? new Date(invoice.due_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A'}</p>
-      <p>Status: <span class="status-badge status-${invoice.status}">${invoice.status}</span></p>
+      <p>Status: <span class="status-badge status-${escapeHtml(invoice.status)}">${escapeHtml(invoice.status)}</span></p>
     </div>
   </div>
 
@@ -90,11 +100,11 @@ const generateInvoiceHtml = (invoice) => {
     <div class="row grand-total"><span class="label">Total</span><span class="value">${formatCurrency(invoice.total, invoice.currency)}</span></div>
   </div>
 
-  ${invoice.notes ? `<div style="margin-top:40px;"><h3 style="color:#6b7280;font-size:12px;text-transform:uppercase;">Notes</h3><p style="font-size:14px;color:#4b5563;">${invoice.notes}</p></div>` : ''}
+  ${invoice.notes ? `<div style="margin-top:40px;"><h3 style="color:#6b7280;font-size:12px;text-transform:uppercase;">Notes</h3><p style="font-size:14px;color:#4b5563;">${escapeHtml(invoice.notes)}</p></div>` : ''}
 
   <div class="footer">
     <p>Thank you for your business!</p>
-    <p>${invoice.company_name || 'Travel Agency'} | Generated on ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+    <p>${escapeHtml(invoice.company_name || 'Travel Agency')} | Generated on ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
   </div>
 </body>
 </html>`;

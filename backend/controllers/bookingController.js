@@ -78,7 +78,7 @@ exports.create = async (req, res) => {
 
     let commissionAmount = null;
     if (commissionRuleId) {
-      const ruleResult = await query('SELECT * FROM commission_rules WHERE id = $1', [commissionRuleId]);
+      const ruleResult = await query('SELECT * FROM commission_rules WHERE id = $1 AND user_id = $2', [commissionRuleId, req.user.id]);
       if (ruleResult.rows.length > 0) {
         const rule = ruleResult.rows[0];
         commissionAmount = rule.type === 'percentage'
