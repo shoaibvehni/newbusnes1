@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { HiOutlinePlus, HiOutlinePencil, HiOutlineTrash } from 'react-icons/hi';
 import { bookingsApi, clientsApi, commissionsApi } from '../services/api';
 import { formatCurrency, formatDate, formatDateInput, getStatusColor, CURRENCIES, BOOKING_STATUSES } from '../utils/helpers';
@@ -15,9 +15,7 @@ export default function Bookings() {
   const emptyForm = { clientId: '', commissionRuleId: '', bookingReference: '', description: '', bookingDate: '', checkInDate: '', checkOutDate: '', propertyName: '', destination: '', bookingAmount: '', currency: 'USD', status: 'confirmed', notes: '' };
   const [form, setForm] = useState(emptyForm);
 
-  useEffect(() => { loadData(); }, [filter]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const [bRes, cRes, rRes] = await Promise.all([
         bookingsApi.getAll({ status: filter || undefined, limit: 100 }),
@@ -29,7 +27,10 @@ export default function Bookings() {
       setRules(rRes.data);
     } catch { toast.error('Failed to load data'); }
     finally { setLoading(false); }
-  };
+  }, [filter]);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount/filter change
+  useEffect(() => { loadData(); }, [loadData]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

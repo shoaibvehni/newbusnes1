@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { HiOutlinePlus, HiOutlinePencil, HiOutlineTrash, HiOutlineCalculator } from 'react-icons/hi';
+import { useState, useEffect, useCallback } from 'react';
+import { HiOutlinePlus, HiOutlineCalculator } from 'react-icons/hi';
 import { commissionsApi, clientsApi } from '../services/api';
 import { formatCurrency } from '../utils/helpers';
 import toast from 'react-hot-toast';
@@ -16,16 +16,17 @@ export default function Commissions() {
   const [calcForm, setCalcForm] = useState({ bookingAmount: '', ruleId: '', clientId: '' });
   const [calcResult, setCalcResult] = useState(null);
 
-  useEffect(() => { loadData(); }, []);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const [rRes, cRes] = await Promise.all([commissionsApi.getRules(), clientsApi.getAll({ limit: 100 })]);
       setRules(rRes.data);
       setClients(cRes.data.clients);
     } catch { toast.error('Failed to load data'); }
     finally { setLoading(false); }
-  };
+  }, []);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount
+  useEffect(() => { loadData(); }, [loadData]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
