@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { HiOutlineCash, HiOutlineTrendingDown, HiOutlineTrendingUp, HiOutlineUsers, HiOutlineCalendar } from 'react-icons/hi';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import { dashboardApi } from '../services/api';
@@ -11,20 +11,21 @@ export default function Dashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadDashboard();
-  }, []);
-
-  const loadDashboard = async () => {
+  const loadDashboard = useCallback(async () => {
     try {
       const { data: res } = await dashboardApi.getStats();
       setData(res);
-    } catch (err) {
+    } catch {
       toast.error('Failed to load dashboard');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount
+    loadDashboard();
+  }, [loadDashboard]);
 
   if (loading) return <div className="flex items-center justify-center h-64"><div className="spinner" /></div>;
   if (!data) return <div className="text-center text-gray-500 py-12">No data available</div>;

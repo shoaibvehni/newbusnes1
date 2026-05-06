@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { HiOutlineUpload, HiOutlineDocumentText, HiOutlineCheckCircle, HiOutlineExclamationCircle } from 'react-icons/hi';
 import { uploadApi } from '../services/api';
 import { formatDate } from '../utils/helpers';
@@ -12,14 +12,15 @@ export default function Upload() {
   const [history, setHistory] = useState([]);
   const fileRef = useRef(null);
 
-  useEffect(() => { loadHistory(); }, []);
-
-  const loadHistory = async () => {
+  const loadHistory = useCallback(async () => {
     try {
       const { data } = await uploadApi.getHistory();
       setHistory(data);
-    } catch {}
-  };
+    } catch { /* silently ignore history load failures */ }
+  }, []);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount
+  useEffect(() => { loadHistory(); }, [loadHistory]);
 
   const handleUpload = async (e) => {
     e.preventDefault();

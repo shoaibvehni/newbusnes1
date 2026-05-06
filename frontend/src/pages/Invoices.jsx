@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
-import { HiOutlinePlus, HiOutlinePencil, HiOutlineTrash, HiOutlineDownload, HiOutlineEye } from 'react-icons/hi';
+import { useState, useEffect, useCallback } from 'react';
+import { HiOutlinePlus, HiOutlineTrash, HiOutlineDownload, HiOutlineEye } from 'react-icons/hi';
 import { invoicesApi, clientsApi, bookingsApi } from '../services/api';
-import { formatCurrency, formatDate, formatDateInput, getStatusColor, CURRENCIES, INVOICE_STATUSES } from '../utils/helpers';
+import { formatCurrency, formatDate, getStatusColor, CURRENCIES, INVOICE_STATUSES } from '../utils/helpers';
 import toast from 'react-hot-toast';
 
 export default function Invoices() {
@@ -15,9 +15,7 @@ export default function Invoices() {
   const emptyForm = { clientId: '', issueDate: '', dueDate: '', currency: 'USD', taxRate: 0, notes: '', items: [{ description: '', quantity: 1, unitPrice: 0, bookingId: '' }] };
   const [form, setForm] = useState(emptyForm);
 
-  useEffect(() => { loadData(); }, [statusFilter]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const [iRes, cRes, bRes] = await Promise.all([
         invoicesApi.getAll({ status: statusFilter || undefined, limit: 100 }),
@@ -29,7 +27,10 @@ export default function Invoices() {
       setBookings(bRes.data.bookings);
     } catch { toast.error('Failed to load data'); }
     finally { setLoading(false); }
-  };
+  }, [statusFilter]);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount/filter change
+  useEffect(() => { loadData(); }, [loadData]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -181,6 +182,12 @@ export default function Invoices() {
                     <div className="flex-1">
                       <input type="text" className="input-field text-sm" placeholder="Description" value={item.description}
                         onChange={(e) => updateItem(i, 'description', e.target.value)} required />
+                    </div>
+                    <div className="w-36">
+                      <select className="input-field text-sm" value={item.bookingId} onChange={(e) => updateItem(i, 'bookingId', e.target.value)}>
+                        <option value="">No booking</option>
+                        {bookings.map((b) => <option key={b.id} value={b.id}>{b.booking_reference || b.destination || b.id.slice(0, 8)}</option>)}
+                      </select>
                     </div>
                     <div className="w-20">
                       <input type="number" className="input-field text-sm" placeholder="Qty" value={item.quantity}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Legend } from 'recharts';
 import { HiOutlineDownload } from 'react-icons/hi';
 import { reportsApi } from '../services/api';
@@ -19,9 +19,7 @@ export default function Reports() {
   const [taxData, setTaxData] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => { loadReport(); }, [tab, year, month]);
-
-  const loadReport = async () => {
+  const loadReport = useCallback(async () => {
     setLoading(true);
     try {
       if (tab === 'yearly') {
@@ -36,7 +34,10 @@ export default function Reports() {
       }
     } catch { toast.error('Failed to load report'); }
     finally { setLoading(false); }
-  };
+  }, [tab, year, month]);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on tab/filter change
+  useEffect(() => { loadReport(); }, [loadReport]);
 
   const exportToExcel = (data, fileName) => {
     const ws = XLSX.utils.json_to_sheet(data);

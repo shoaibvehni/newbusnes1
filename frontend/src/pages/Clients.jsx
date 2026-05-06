@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { HiOutlinePlus, HiOutlinePencil, HiOutlineTrash, HiOutlineSearch } from 'react-icons/hi';
 import { clientsApi } from '../services/api';
 import { CURRENCIES } from '../utils/helpers';
@@ -12,15 +12,16 @@ export default function Clients() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', address: '', city: '', country: '', currency: 'USD', notes: '' });
 
-  useEffect(() => { loadClients(); }, [search]);
-
-  const loadClients = async () => {
+  const loadClients = useCallback(async () => {
     try {
       const { data } = await clientsApi.getAll({ search, limit: 100 });
       setClients(data.clients);
     } catch { toast.error('Failed to load clients'); }
     finally { setLoading(false); }
-  };
+  }, [search]);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount/search change
+  useEffect(() => { loadClients(); }, [loadClients]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

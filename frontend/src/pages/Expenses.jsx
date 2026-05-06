@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { HiOutlinePlus, HiOutlinePencil, HiOutlineTrash } from 'react-icons/hi';
 import { expensesApi, clientsApi, bookingsApi } from '../services/api';
 import { formatCurrency, formatDate, formatDateInput, getCategoryIcon, EXPENSE_CATEGORIES, CURRENCIES } from '../utils/helpers';
@@ -15,9 +15,7 @@ export default function Expenses() {
   const emptyForm = { bookingId: '', clientId: '', category: 'hotel', description: '', amount: '', currency: 'USD', expenseDate: '', notes: '' };
   const [form, setForm] = useState(emptyForm);
 
-  useEffect(() => { loadData(); }, [categoryFilter]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const [eRes, cRes, bRes] = await Promise.all([
         expensesApi.getAll({ category: categoryFilter || undefined, limit: 100 }),
@@ -29,7 +27,10 @@ export default function Expenses() {
       setBookings(bRes.data.bookings);
     } catch { toast.error('Failed to load data'); }
     finally { setLoading(false); }
-  };
+  }, [categoryFilter]);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount/filter change
+  useEffect(() => { loadData(); }, [loadData]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
